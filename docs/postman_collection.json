@@ -1,0 +1,639 @@
+{
+  "info": {
+    "_postman_id": "proempresa-api-v1",
+    "name": "Financiera Proempresa - API v1",
+    "description": "Colección completa de endpoints del Core Bancario y Home Banking de Financiera Proempresa Perú",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3001/api/v1", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Autenticación",
+      "item": [
+        {
+          "name": "Registro de Cliente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nuevo.cliente@gmail.com\",\n  \"password\": \"Proempresa2024!\",\n  \"nombre_completo\": \"Juan Perez Garcia\",\n  \"dni\": \"87654321\",\n  \"telefono\": \"987654321\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) {",
+                  "  pm.collectionVariables.set('access_token', res.data.accessToken);",
+                  "  console.log('Token saved:', res.data.accessToken.slice(0,30) + '...');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@proempresa.com.pe\",\n  \"password\": \"Proempresa2024!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login como Cliente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro.garcia@gmail.com\",\n  \"password\": \"Proempresa2024!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Mi Perfil (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Cambiar Contraseña",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Proempresa2024!\",\n  \"newPassword\": \"NuevaClave2024!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏠 Dashboard Cliente",
+      "item": [
+        {
+          "name": "Dashboard del Cliente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/dashboard/cliente"
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 Cuentas",
+      "item": [
+        {
+          "name": "Mis Cuentas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/cuentas/mis-cuentas"
+          }
+        },
+        {
+          "name": "Movimientos de Cuenta",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/cuentas/:id/movimientos?page=1&limit=20",
+              "variable": [{ "key": "id", "value": "CUENTA_ID_AQUI" }]
+            }
+          }
+        },
+        {
+          "name": "Estado de Cuenta PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/cuentas/:id/estado-cuenta?desde=2024-01-01&hasta=2024-12-31",
+              "variable": [{ "key": "id", "value": "CUENTA_ID_AQUI" }]
+            }
+          }
+        },
+        {
+          "name": "Depositar",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cuentas/:id/depositar",
+              "variable": [{ "key": "id", "value": "CUENTA_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 500.00,\n  \"descripcion\": \"Deposito de prueba\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Retirar",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cuentas/:id/retirar",
+              "variable": [{ "key": "id", "value": "CUENTA_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 100.00,\n  \"descripcion\": \"Retiro ATM\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Transferir",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cuentas/:id/transferir",
+              "variable": [{ "key": "id", "value": "CUENTA_ORIGEN_ID" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaDestinoRef\": \"3000000012345\",\n  \"monto\": 200.00,\n  \"descripcion\": \"Transferencia prueba\",\n  \"tipo\": \"PROPIA\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[ADMIN] Todas las Cuentas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/cuentas?estado=ACTIVA&page=1&limit=20"
+          }
+        },
+        {
+          "name": "[ASESOR] Abrir Cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/cuentas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"CLIENTE_ID_AQUI\",\n  \"productoId\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Créditos",
+      "item": [
+        {
+          "name": "Simulador de Crédito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/creditos/simular",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 10000,\n  \"plazoMeses\": 24,\n  \"tea\": 0.32\n}"
+            }
+          }
+        },
+        {
+          "name": "Solicitar Crédito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/creditos/solicitar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 3,\n  \"montoSolicitado\": 8000,\n  \"plazoMeses\": 18,\n  \"proposito\": \"Capital de trabajo para mi tienda\",\n  \"ingresoMensual\": 3500,\n  \"empleador\": \"Negocio propio\",\n  \"antiguedadLaboral\": 24\n}"
+            }
+          }
+        },
+        {
+          "name": "Mis Solicitudes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/creditos/mis-solicitudes"
+          }
+        },
+        {
+          "name": "Mis Créditos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/creditos/mis-creditos"
+          }
+        },
+        {
+          "name": "Cronograma de Crédito",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/creditos/:id/cronograma",
+              "variable": [{ "key": "id", "value": "CREDITO_ID_AQUI" }]
+            }
+          }
+        },
+        {
+          "name": "[STAFF] Todas las Solicitudes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/creditos/solicitudes?estado=PENDIENTE&page=1&limit=20"
+          }
+        },
+        {
+          "name": "[ASESOR] Aprobar Solicitud",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/solicitudes/:id/aprobar",
+              "variable": [{ "key": "id", "value": "SOLICITUD_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comentarios\": \"Solicitud aprobada. Documentos verificados.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[ASESOR] Rechazar Solicitud",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/solicitudes/:id/rechazar",
+              "variable": [{ "key": "id", "value": "SOLICITUD_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Documentos incompletos. Solicitar sustento de ingresos.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[ASESOR] Desembolsar Crédito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/solicitudes/:id/desembolsar",
+              "variable": [{ "key": "id", "value": "SOLICITUD_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaDesembolsoId\": \"CUENTA_ID_AQUI\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Clientes",
+      "item": [
+        {
+          "name": "Listar Clientes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/clientes?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Buscar Clientes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/clientes?q=garcia&page=1&limit=20"
+          }
+        },
+        {
+          "name": "Detalle de Cliente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/clientes/:id",
+              "variable": [{ "key": "id", "value": "CLIENTE_ID_AQUI" }]
+            }
+          }
+        },
+        {
+          "name": "[ASESOR] Crear Cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/clientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"45678901\",\n  \"nombres\": \"Maria\",\n  \"apellidos\": \"Torres Vega\",\n  \"fecha_nacimiento\": \"1990-05-15\",\n  \"email\": \"maria.torres@gmail.com\",\n  \"telefono\": \"987123456\",\n  \"direccion\": \"Jr. Lima 123, Lima\",\n  \"ingreso_mensual\": 2800,\n  \"empleador\": \"Tienda de abarrotes\",\n  \"antiguedad_laboral_meses\": 36\n}"
+            }
+          }
+        },
+        {
+          "name": "[ADMIN] Bloquear Cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clientes/:id/bloquear",
+              "variable": [{ "key": "id", "value": "CLIENTE_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Actividad sospechosa reportada\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚠️ Recuperaciones",
+      "item": [
+        {
+          "name": "KPIs de Mora",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/recuperaciones/mora/kpis"
+          }
+        },
+        {
+          "name": "Cartera en Mora",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/recuperaciones/mora/cartera?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Cartera - Banda Judicial",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/recuperaciones/mora/cartera?banda=Judicial"
+          }
+        },
+        {
+          "name": "[COBRANZA] Registrar Gestión",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/recuperaciones/creditos/:creditoId/gestiones",
+              "variable": [{ "key": "creditoId", "value": "CREDITO_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoGestion\": \"LLAMADA\",\n  \"resultado\": \"Cliente confirmó pago para el 15 del mes\",\n  \"montoCompromiso\": 450.00,\n  \"fechaCompromiso\": \"2024-12-15\",\n  \"observaciones\": \"Llamada exitosa. Cliente con intención de pago.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[ADMIN] Procesar Mora Manual",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/recuperaciones/mora/procesar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Reportes",
+      "item": [
+        {
+          "name": "Dashboard Ejecutivo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/reportes/dashboard"
+          }
+        },
+        {
+          "name": "Reporte de Mora",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/reportes/mora"
+          }
+        },
+        {
+          "name": "Reporte de Desembolsos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/reportes/desembolsos?desde=2024-01-01&hasta=2024-12-31"
+          }
+        },
+        {
+          "name": "Resumen de Cartera",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/reportes/cartera"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notificaciones",
+      "item": [
+        {
+          "name": "Mis Notificaciones",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/notificaciones?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Contar No Leídas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/notificaciones/count"
+          }
+        },
+        {
+          "name": "Marcar Todas como Leídas",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/notificaciones/leer-todas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Administración",
+      "item": [
+        {
+          "name": "Listar Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/admin/usuarios?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Asignar Rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/usuarios/:id/roles/asignar",
+              "variable": [{ "key": "id", "value": "USUARIO_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"ASESOR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Revocar Rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/usuarios/:id/roles/revocar",
+              "variable": [{ "key": "id", "value": "USUARIO_ID_AQUI" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"ASESOR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Log de Auditoría",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/admin/auditoria?page=1&limit=25"
+          }
+        },
+        {
+          "name": "Roles Disponibles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/admin/roles"
+          }
+        },
+        {
+          "name": "Productos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/admin/productos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔍 Health & Docs",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:3001/health"
+          }
+        },
+        {
+          "name": "Swagger JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/docs.json"
+          }
+        }
+      ]
+    }
+  ]
+}

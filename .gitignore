@@ -1,0 +1,76 @@
+# ============================================================
+# .gitignore BACKEND — Financiera Proempresa Perú
+# Node.js · Express · Prisma · PostgreSQL
+# ============================================================
+
+# ---- Variables de entorno (¡NUNCA subir!) ----
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+# SÍ subir el ejemplo documentado:
+!.env.example
+
+# ---- Dependencias ----
+node_modules/
+.npm/
+.yarn/
+
+# ---- Prisma ----
+# El cliente generado no se sube (se regenera con `npx prisma generate`)
+node_modules/.prisma/
+# SÍ subir el schema y las migraciones:
+!prisma/schema.prisma
+!prisma/migrations/
+
+# ---- Builds / Compilados ----
+dist/
+build/
+
+# ---- Logs ----
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Testing ----
+coverage/
+.nyc_output/
+junit.xml
+
+# ---- Archivos PDF generados en runtime ----
+temp/
+tmp/
+uploads/
+*.pdf
+
+# ---- Certificados y claves privadas ----
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cert
+
+# ---- Kiro AI ----
+.kiro/
+
+# ---- Editor / IDE ----
+.DS_Store
+Thumbs.db
+.idea/
+*.suo
+*.swp
+*.swo
+.vscode/
+
+# ---- Sistema Operativo ----
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+desktop.ini
